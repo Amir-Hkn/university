@@ -7,20 +7,29 @@ use App\Http\Middleware\RequirePersonalAccessToken;
 use App\Http\Middleware\RequireStatefulSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Authentication\AuthenticatedSessionController;
 
 Route::prefix('auth')->group(function () {
-    Route::middleware(RequireStatefulSession::class)
-        ->group(function () {
-            Route::post(
-                '/login',
-                [SessionAuthenticationController::class, 'login'],
-            )->middleware('throttle:password-login')->name('auth.session.login');
+    Route::middleware(RequireStatefulSession::class)->group(function () {
+        Route::post(
+            '/login',
+            [SessionAuthenticationController::class, 'login'],
+        )->middleware('throttle:password-login')->name('auth.session.login');
 
-            Route::post(
-                '/logout',
-                [SessionAuthenticationController::class, 'logout'],
-            )->middleware('auth:web')->name('auth.session.logout');
-        });
+        Route::post(
+            '/logout',
+            [SessionAuthenticationController::class, 'logout'],
+        )->middleware('auth:web')->name('auth.session.logout');
+
+        Route::get(
+            '/session',
+            AuthenticatedSessionController::class,
+        )->middleware([
+            'auth:web',
+            RequireActiveAccount::class,
+            'throttle:authenticated-api',
+        ])->name('auth.session.show');
+    });
 
     Route::prefix('token')->group(function () {
         Route::post(
