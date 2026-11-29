@@ -23,9 +23,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for(
-            'session-login',
+            'password-login',
             function (Request $request): Limit {
-                return Limit::perMinute(5)->by($request->ip());
+                return Limit::perMinute(5)
+                    ->by($request->ip());
             },
         );
     }
