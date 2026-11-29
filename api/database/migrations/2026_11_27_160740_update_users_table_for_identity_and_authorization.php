@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         if (DB::table('users')->exists()) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'Existing users require an explicit role backfill.'
             );
         }
@@ -99,7 +99,7 @@ return new class extends Migration
             ->orWhereNull('email')
             ->orWhereNull('password')
             ->exists()) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'Existing users are incompatible with the previous schema.'
             );
         }

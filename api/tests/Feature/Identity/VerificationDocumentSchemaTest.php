@@ -257,7 +257,7 @@ test('created at defaults to the current timestamp', function () {
 });
 
 test('document model can be saved without an updated at column', function () {
-    $document = new VerificationDocument();
+    $document = new VerificationDocument;
 
     $document->case_id = $this->caseId;
     $document->kind = VerificationDocumentKind::NationalIdImage;

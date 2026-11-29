@@ -8,6 +8,7 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 
 uses(RefreshDatabase::class);
@@ -177,14 +178,14 @@ test('email verification requires an email address', function () {
 });
 
 test('sensitive account attributes are protected from mass assignment', function () {
-    $user = new User();
+    $user = new User;
 
     foreach ([
-                 'role_id',
-                 'status',
-                 'mobile_verified_at',
-                 'email_verified_at',
-             ] as $attribute) {
+        'role_id',
+        'status',
+        'mobile_verified_at',
+        'email_verified_at',
+    ] as $attribute) {
         expect($user->isFillable($attribute))->toBeFalse();
     }
 });
@@ -204,7 +205,7 @@ test('passwords are hashed and hidden', function () {
         'password' => 'test-password',
     ]);
 
-    expect(\Illuminate\Support\Facades\Hash::check(
+    expect(Hash::check(
         'test-password',
         $user->password
     ))->toBeTrue();

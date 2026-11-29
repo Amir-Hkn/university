@@ -313,7 +313,7 @@ test('referenced authorization records cannot be deleted', function (string $rec
 ]);
 
 test('authorization model relationships work correctly', function () {
-    $grant = new StaffPermissionGrant();
+    $grant = new StaffPermissionGrant;
 
     $grant->user_id = $this->staffA->id;
     $grant->permission_id = $this->permissionId;
@@ -355,9 +355,9 @@ test('a grant with null scope has no related program scope', function () {
 });
 
 test('authorization attributes are protected from mass assignment', function () {
-    $permission = new Permission();
-    $scope = new StaffProgramScope();
-    $grant = new StaffPermissionGrant();
+    $permission = new Permission;
+    $scope = new StaffProgramScope;
+    $grant = new StaffPermissionGrant;
 
     expect($permission->isFillable('code'))->toBeFalse();
     expect($permission->isFillable('description'))->toBeFalse();

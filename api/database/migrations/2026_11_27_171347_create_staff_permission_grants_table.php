@@ -41,7 +41,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::statement("
+        DB::statement('
             ALTER TABLE staff_permission_grants
             ADD CONSTRAINT staff_permission_grants_unique
             UNIQUE NULLS NOT DISTINCT (
@@ -49,7 +49,7 @@ return new class extends Migration
                 permission_id,
                 staff_program_scope_id
             )
-        ");
+        ');
     }
 
     /**

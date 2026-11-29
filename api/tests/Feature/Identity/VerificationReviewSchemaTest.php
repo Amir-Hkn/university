@@ -366,7 +366,7 @@ test('verification review attributes are cast correctly', function () {
 });
 
 test('review model can be saved without framework timestamps', function () {
-    $review = new VerificationReview();
+    $review = new VerificationReview;
 
     $review->case_id = $this->caseId;
     $review->reviewer_user_id = $this->reviewer->id;

@@ -253,7 +253,7 @@ test('date and timestamp attributes are cast correctly', function () {
 });
 
 test('national id is encrypted at rest and decrypted by the model', function () {
-    $case = new IdentityVerificationCase();
+    $case = new IdentityVerificationCase;
 
     $case->user_id = $this->user->id;
     $case->national_id_ciphertext = '0012345678';
