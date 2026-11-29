@@ -29,5 +29,13 @@ class AppServiceProvider extends ServiceProvider
                     ->by($request->ip());
             },
         );
+
+        RateLimiter::for(
+            'token-refresh',
+            function (Request $request): Limit {
+                return Limit::perMinute(10)
+                    ->by($request->ip());
+            },
+        );
     }
 }

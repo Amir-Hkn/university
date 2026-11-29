@@ -9,8 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
-    Route::middleware(RequireStatefulSession::class)
-        ->group(function () {
+    Route::middleware(RequireStatefulSession::class)->group(function () {
             Route::post(
                 '/login',
                 [SessionAuthenticationController::class, 'login'],
@@ -30,19 +29,25 @@ Route::prefix('auth')->group(function () {
         Route::post(
             '/login',
             [TokenAuthenticationController::class, 'login'],
-        )
-            ->middleware('throttle:password-login')
-            ->name('auth.token.login');
+        )->middleware('throttle:password-login')->name('auth.token.login');
 
         Route::post(
             '/logout',
             [TokenAuthenticationController::class, 'logout'],
-        )
-            ->middleware([
+        )->middleware([
                 'auth:sanctum',
                 RequirePersonalAccessToken::class,
-            ])
-            ->name('auth.token.logout');
+            ])->name('auth.token.logout');
+
+        Route::post(
+            '/refresh',
+            [TokenAuthenticationController::class, 'refresh'],
+        )->middleware('throttle:token-refresh')->name('auth.token.refresh');
+
+        Route::post(
+            '/revoke',
+            [TokenAuthenticationController::class, 'logoutWithRefreshToken'],
+        )->middleware('throttle:token-refresh')->name('auth.token.revoke');
     });
 });
 
