@@ -22,20 +22,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        RateLimiter::for(
-            'password-login',
-            function (Request $request): Limit {
-                return Limit::perMinute(5)
-                    ->by($request->ip());
-            },
-        );
-
-        RateLimiter::for(
-            'token-refresh',
-            function (Request $request): Limit {
-                return Limit::perMinute(10)
-                    ->by($request->ip());
-            },
-        );
+        //
     }
 }
