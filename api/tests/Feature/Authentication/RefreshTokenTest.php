@@ -408,3 +408,125 @@ it('preserves unexpired refresh token families during cleanup', function () {
     $this->assertDatabaseCount('refresh_token_families', 1);
     $this->assertDatabaseCount('refresh_tokens', 1);
 });
+
+it('revokes only the current device family during logout', function () {
+    $user = User::factory()->create();
+
+    $phone = loginForRefreshTest($this, $user, 'Phone');
+    $tablet = loginForRefreshTest($this, $user, 'Tablet');
+
+    $this->withToken($phone['access_token'])
+        ->postJson('/api/auth/token/logout')
+        ->assertNoContent();
+
+    Auth::forgetGuards();
+
+    $this->flushHeaders();
+
+    $phoneFamily = DB::table('refresh_token_families')
+        ->where('user_id', $user->id)
+        ->where('device_name', 'Phone')
+        ->first();
+
+    $tabletFamily = DB::table('refresh_token_families')
+        ->where('user_id', $user->id)
+        ->where('device_name', 'Tablet')
+        ->first();
+
+    expect($phoneFamily->revoked_at)->not->toBeNull();
+
+    expect($tabletFamily->revoked_at)->toBeNull();
+
+    $this->assertDatabaseCount('personal_access_tokens', 1);
+
+    $this->withToken($phone['access_token'])
+        ->getJson('/api/user')
+        ->assertUnauthorized();
+
+    Auth::forgetGuards();
+
+    $this->flushHeaders()
+        ->postJson('/api/auth/token/refresh', [
+            'refresh_token' => $phone['refresh_token'],
+        ])
+        ->assertUnauthorized();
+
+    Auth::forgetGuards();
+
+    $this->withToken($tablet['access_token'])
+        ->getJson('/api/user')
+        ->assertOk();
+
+    Auth::forgetGuards();
+
+    $this->flushHeaders()
+        ->postJson('/api/auth/token/refresh', [
+            'refresh_token' => $tablet['refresh_token'],
+        ])
+        ->assertOk();
+});
+
+it('does not revoke unrelated families for an unknown refresh token', function () {
+    $user = User::factory()->create();
+
+    $tokens = loginForRefreshTest($this, $user);
+
+    $this->postJson('/api/auth/token/revoke', [
+        'refresh_token' => bin2hex(random_bytes(32)),
+    ])->assertNoContent();
+
+    $this->assertDatabaseCount('refresh_token_families', 1);
+
+    $this->assertDatabaseCount('personal_access_tokens', 1);
+
+    $family = DB::table('refresh_token_families')->first();
+
+    expect($family->revoked_at)->toBeNull();
+
+    $this->withToken($tokens['access_token'])
+        ->getJson('/api/user')
+        ->assertOk();
+});
+
+it('preserves other device families during refresh token revocation', function () {
+    $user = User::factory()->create();
+
+    $phone = loginForRefreshTest($this, $user, 'Phone');
+    $tablet = loginForRefreshTest($this, $user, 'Tablet');
+
+    $this->postJson('/api/auth/token/revoke', [
+        'refresh_token' => $phone['refresh_token'],
+    ])->assertNoContent();
+
+    $phoneFamily = DB::table('refresh_token_families')
+        ->where('user_id', $user->id)
+        ->where('device_name', 'Phone')
+        ->first();
+
+    $tabletFamily = DB::table('refresh_token_families')
+        ->where('user_id', $user->id)
+        ->where('device_name', 'Tablet')
+        ->first();
+
+    expect($phoneFamily->revoked_at)->not->toBeNull();
+
+    expect($tabletFamily->revoked_at)->toBeNull();
+
+    $this->assertDatabaseCount('personal_access_tokens', 1);
+
+    $this->postJson('/api/auth/token/refresh', [
+        'refresh_token' => $phone['refresh_token'],
+    ])->assertUnauthorized();
+
+    $this->withToken($tablet['access_token'])
+        ->getJson('/api/user')
+        ->assertOk();
+
+    Auth::forgetGuards();
+
+    $this->flushHeaders()
+        ->postJson('/api/auth/token/refresh', [
+            'refresh_token' => $tablet['refresh_token'],
+        ])
+        ->assertOk();
+});
