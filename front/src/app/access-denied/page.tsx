@@ -1,5 +1,6 @@
 import Link from "next/link";
 import LogoutButton from "@/features/authentication/components/logout-button";
+import {Suspense} from "react";
 
 const AccessDenied = () => {
     return (
@@ -13,7 +14,9 @@ const AccessDenied = () => {
             </p>
 
             <div className="flex flex-col items-start gap-4">
-                <LogoutButton />
+                <Suspense fallback={<p>Loading...</p>}>
+                    <LogoutButton />
+                </Suspense>
 
                 <Link href="/">
                     بازگشت به صفحه اصلی
