@@ -3,6 +3,7 @@ import Image from "next/image";
 import {User, Search} from "lucide-react";
 import Navigation from "@/components/public/header/Navigation";
 import logo from "@/assets/images/logo.png";
+import {AUTHENTICATION_ROUTES} from "@/features/authentication/config/authentication-routes";
 
 const Header = () => {
     return (
@@ -32,7 +33,12 @@ const Header = () => {
                                 </span>
                             </div>
                             <div className={"w-1/2"}>
-                                <Link href={"#"} className={"flex justify-end"}>
+                                <Link
+                                    href={AUTHENTICATION_ROUTES.DASHBOARD}
+                                    className={"flex justify-end"}
+                                    prefetch={false}
+                                    aria-label="حساب کاربری"
+                                >
                                     <User size={20} />
                                 </Link>
                             </div>
