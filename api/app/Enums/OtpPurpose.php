@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum OtpPurpose : string
+enum OtpPurpose: string
 {
     case Registration = 'registration';
     case Login = 'login';

@@ -97,7 +97,7 @@ return new class extends Migration
                 ->whereNull('secret_verifier')
                 ->exists()
         ) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'Cannot restore the previous OTP schema after verifier removal.'
             );
         }

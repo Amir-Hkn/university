@@ -1,6 +1,5 @@
 <?php
 
-
 use Illuminate\Support\Facades\DB;
 
 test('application runs in the testing environment', function () {

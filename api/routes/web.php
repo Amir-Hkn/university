@@ -11,9 +11,9 @@ Route::get('/docker-test', function () {
 
     return response()->json([
         'message' => 'Laravel Docker Sync works.',
-        'data' => array([
+        'data' => [[
             'name' => 'John Doe',
-        ]),
+        ]],
         'status' => 'success',
     ]);
 });

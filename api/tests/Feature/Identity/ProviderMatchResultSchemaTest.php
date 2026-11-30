@@ -311,7 +311,7 @@ test('provider match result attributes are cast correctly', function () {
 });
 
 test('provider result model can be saved without framework timestamps', function () {
-    $result = new ProviderMatchResult();
+    $result = new ProviderMatchResult;
 
     $result->case_id = $this->caseId;
     $result->provider = 'mock';

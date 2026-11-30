@@ -264,7 +264,6 @@ test('otp challenge attributes are protected from mass assignment', function () 
         ->toThrow(MassAssignmentException::class);
 });
 
-
 test('non terminal challenges require a secret verifier', function () {
     expect(fn () => DB::table('otp_challenges')->insert([
         ...$this->otpData,

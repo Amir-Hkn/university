@@ -91,9 +91,9 @@ test('identity and authorization records work together', function () {
     // Required verification documents.
 
     foreach ([
-                 'national_id_image',
-                 'latest_diploma_image',
-             ] as $kind) {
+        'national_id_image',
+        'latest_diploma_image',
+    ] as $kind) {
         DB::table('verification_documents')->insert([
             'case_id' => $caseId,
             'kind' => $kind,

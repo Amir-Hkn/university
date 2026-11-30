@@ -30,8 +30,15 @@ test('identity schema supports rollback and migration on an isolated database', 
 
     // Roll back the latest hardening migration.
 
+    // Roll back only the identity hardening migration.
+
     $this->artisan('migrate:rollback', [
-        '--step' => 1,
+        '--path' => [
+            database_path(
+                'migrations/2026_11_28_095947_harden_identity_and_authorization_schema.php'
+            ),
+        ],
+        '--realpath' => true,
     ])->assertExitCode(0);
 
     expect(Schema::hasIndex(
