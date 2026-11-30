@@ -1,7 +1,7 @@
 import {notFound} from "next/navigation";
 import {getRoutePolicy} from "@/features/authentication/utils/route-access";
 import {getDashboardRoute} from "@/features/authentication/config/authentication-routes";
-import {guardRoute, requireDashboardUser} from "@/features/authentication/server/route-guard";
+import {requireDashboardUser} from "@/features/authentication/server/route-guard";
 import LogoutButton from "@/features/authentication/components/logout-button";
 
 interface DashboardPageProps {
@@ -18,14 +18,19 @@ const RoleDashboard = async ({params}: DashboardPageProps) => {
     }
 
     const pathname = `/dashboard/${role}`;
+
     const policy = getRoutePolicy(pathname);
 
-    if (policy.kind !== "role-based" || getDashboardRoute(policy.role) !== pathname) {
-        await guardRoute(pathname);
+    if (
+        policy.kind !== "role-based" ||
+        getDashboardRoute(policy.role) !== pathname
+    ) {
         notFound();
     }
 
-    const user = await requireDashboardUser(policy.role);
+    const user = await requireDashboardUser(
+        policy.role,
+    );
 
     return (
         <div className="container mx-auto px-4 py-8">
@@ -44,6 +49,6 @@ const RoleDashboard = async ({params}: DashboardPageProps) => {
             </header>
         </div>
     );
-}
+};
 
 export default RoleDashboard;
