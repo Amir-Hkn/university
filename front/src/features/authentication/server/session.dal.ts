@@ -8,39 +8,12 @@ import type {AuthenticationSession} from "@/features/authentication/types/authen
 import {AUTHENTICATION_ENDPOINTS} from "@/features/authentication/constants/authentication.constants";
 import {InvalidSessionResponseError} from "@/features/authentication/errors/invalid-session-response.error";
 import {isAuthenticatedUser} from "@/features/authentication/utils/is-authenticated-user";
+import {readSessionCookie} from "@/features/authentication/utils/session-cookie";
 
 async function getSessionCookie(): Promise<string | null> {
-    const cookieName = process.env.AUTH_SESSION_COOKIE_NAME;
-
-    if (!cookieName) {
-        throw new Error("AUTH_SESSION_COOKIE_NAME is not configured.",);
-    }
-
     const requestHeaders = await headers();
-    const cookieHeader = requestHeaders.get("cookie");
 
-    if (!cookieHeader) {
-        return null;
-    }
-
-    const prefix = `${cookieName}=`;
-
-    const matchingCookies = cookieHeader
-        .split(";")
-        .map((cookie) => cookie.trim())
-        .filter((cookie) => cookie.startsWith(prefix));
-
-    if (matchingCookies.length !== 1) {
-        return null;
-    }
-
-    const sessionCookie = matchingCookies[0];
-
-    if (sessionCookie.length === prefix.length) {
-        return null;
-    }
-
-    return sessionCookie;
+    return readSessionCookie(requestHeaders.get("cookie"));
 }
 
 export const verifySession = cache(

@@ -1,7 +1,7 @@
 import Header from "@/components/public/header";
 import Footer from "@/components/public/footer";
 
-const PuiblicRootTemplate = ({ children }: { children: React.ReactNode }) => {
+const PublicRootTemplate = ({ children }: { children: React.ReactNode }) => {
     return (
         <div className={"min-h-dvh grid grid-rows-[auto_1fr_auto]"}>
             <Header />
@@ -15,4 +15,4 @@ const PuiblicRootTemplate = ({ children }: { children: React.ReactNode }) => {
     );
 };
 
-export default PuiblicRootTemplate;
+export default PublicRootTemplate;

@@ -11,7 +11,7 @@ const Home = () => {
                   src={'http://localhost:3000/assets/images/placeholder-image.png'}
                   alt={'university'}
                   fill={true}
-                  loading={"lazy"}
+                  loading={"eager"}
                   decoding={"async"}
                   sizes={"100vw"}
                   className={"object-cover rounded shadow-lg w-full h-full"}
