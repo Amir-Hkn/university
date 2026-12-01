@@ -211,6 +211,38 @@ describe("guardRoute", () => {
         expect(redirectMock)
             .not.toHaveBeenCalled();
     });
+
+    it.each(["/register", "/login/otp"])(
+        "allows guests to access %s",
+        async (path) => {
+            sessionMock.mockResolvedValueOnce(guestSession);
+
+            await expect(guardRoute(path))
+                .resolves.toEqual(guestSession);
+        },
+    );
+
+    it.each(["/register", "/login/otp"])(
+        "redirects authenticated students from %s",
+        async (path) => {
+            sessionMock.mockResolvedValueOnce(
+                createSession("student"),
+            );
+
+            await expect(guardRoute(path))
+                .rejects.toThrow("REDIRECT:/dashboard/student");
+        },
+    );
+
+    it.each(["/register", "/login/otp"])(
+        "denies forbidden sessions at %s",
+        async (path) => {
+            sessionMock.mockResolvedValueOnce(forbiddenSession);
+
+            await expect(guardRoute(path))
+                .rejects.toThrow("REDIRECT:/access-denied");
+        },
+    );
 });
 
 describe("requireDashboardUser", () => {

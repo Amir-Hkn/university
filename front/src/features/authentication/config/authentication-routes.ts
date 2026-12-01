@@ -3,12 +3,16 @@ import type {UserRole} from "@/features/authentication/types/authentication.type
 
 export const AUTHENTICATION_ROUTES = {
     LOGIN: "/login",
+    OTP_LOGIN: "/login/otp",
+    REGISTER: "/register",
     DASHBOARD: "/dashboard",
     ACCESS_DENIED: "/access-denied",
 } as const;
 
 export const GUEST_ONLY_ROUTES = [
     AUTHENTICATION_ROUTES.LOGIN,
+    AUTHENTICATION_ROUTES.OTP_LOGIN,
+    AUTHENTICATION_ROUTES.REGISTER,
 ] as const;
 
 export const PROTECTED_ROUTE_PREFIXES = [

@@ -101,4 +101,23 @@ describe("isAuthenticatedUser", () => {
     ])("rejects an invalid response: %j", (value) => {
         expect(isAuthenticatedUser(value)).toBe(false);
     });
+
+    it("accepts mobile-only students with a null name", () => {
+        expect(
+            isAuthenticatedUser({
+                ...validUser,
+                name: null,
+            }),
+        ).toBe(true);
+    });
+
+    it("rejects a missing name attribute", () => {
+        expect(
+            isAuthenticatedUser({
+                id: 1,
+                role: "student",
+                status: "active",
+            }),
+        ).toBe(false);
+    });
 });

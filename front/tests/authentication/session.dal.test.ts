@@ -245,4 +245,20 @@ describe("verifySession", () => {
 
         expect(requestMock).not.toHaveBeenCalled();
     });
+
+    it("accepts an authenticated mobile-only student", async () => {
+        const student = {
+            ...validUser,
+            name: null,
+        };
+
+        requestMock.mockResolvedValueOnce(
+            Response.json(student),
+        );
+
+        await expect(verifySession()).resolves.toEqual({
+            status: "authenticated",
+            user: student,
+        });
+    });
 });

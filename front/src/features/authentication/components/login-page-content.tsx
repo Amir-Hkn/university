@@ -1,6 +1,8 @@
 import {AUTHENTICATION_ROUTES} from "@/features/authentication/config/authentication-routes";
 import {guardRoute} from "@/features/authentication/server/route-guard";
 import LoginForm from "@/features/authentication/components/login-form";
+import Link from "next/link";
+import {Suspense} from "react";
 
 const LoginPageContent = async () => {
     await guardRoute(AUTHENTICATION_ROUTES.LOGIN);
@@ -16,7 +18,19 @@ const LoginPageContent = async () => {
                     برای ورود به سامانه دانشگاه اطلاعات خود را وارد کنید.
                 </p>
 
-                <LoginForm />
+                <Suspense fallback={<p>Loading...</p>}>
+                    <LoginForm />
+                </Suspense>
+
+                <nav className="mt-6 flex flex-col gap-3 text-center text-blue-600">
+                    <Link href={AUTHENTICATION_ROUTES.OTP_LOGIN}>
+                        ورود با کد یک‌بارمصرف
+                    </Link>
+
+                    <Link href={AUTHENTICATION_ROUTES.REGISTER}>
+                        ثبت‌نام دانشجو
+                    </Link>
+                </nav>
             </section>
         </main>
     );

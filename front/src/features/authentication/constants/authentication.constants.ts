@@ -17,4 +17,10 @@ export const AUTHENTICATION_ENDPOINTS = {
     LOGIN: "/api/auth/login",
     LOGOUT: "/api/auth/logout",
     SESSION: "/api/auth/session",
+    REGISTER_OTP: "/api/auth/register/otp",
+    REGISTER: "/api/auth/register",
+    LOGIN_OTP: "/api/auth/login/otp",
+    VERIFY_LOGIN_OTP: "/api/auth/login/otp/verify",
 } as const;
+
+export const OTP_CODE_LENGTH = 6;
