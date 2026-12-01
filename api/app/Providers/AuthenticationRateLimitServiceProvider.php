@@ -64,6 +64,20 @@ class AuthenticationRateLimitServiceProvider extends ServiceProvider
                 return Limit::perMinute(60)->by($key);
             },
         );
+
+        RateLimiter::for(
+            'otp-send',
+            fn (Request $request): Limit => Limit::perHour(
+                config('otp.rate_limits.send_per_ip_per_hour'),
+            )->by('ip:'.$request->ip()),
+        );
+
+        RateLimiter::for(
+            'otp-verify',
+            fn (Request $request): Limit => Limit::perMinute(
+                config('otp.rate_limits.verify_per_ip_per_minute'),
+            )->by('ip:'.$request->ip()),
+        );
     }
 
     private function hashKey(string $value): string
