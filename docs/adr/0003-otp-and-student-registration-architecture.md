@@ -119,6 +119,28 @@ Additional complexity is introduced through challenge lifecycle management, tran
 
 Real SMS delivery requires a separately configured production provider.
 
+### Registration Transaction and Duplicate Handling
+
+Student registration owns the outer database transaction.
+
+Invalid OTP submissions return a rejected result without throwing an exception, allowing failed verification attempts to be committed.
+
+Successful OTP consumption and student account creation are coordinated within the same transaction.
+
+Unexpected account provisioning failures must roll back successful OTP consumption.
+
+Duplicate registration must not return, authenticate, modify, or change the role of an existing account.
+
+If a valid registration OTP is submitted for an existing mobile number, registration is rejected and the OTP remains consumed.
+
+The database unique constraint on mobile numbers is the final integrity guarantee against concurrent duplicate registration.
+
+A nested transaction with a savepoint isolates user insertion failures caused by concurrent duplicate registration.
+
+Initial student accounts are mobile-only. Name, email, and password remain nullable until the applicable onboarding and credential-management workflows are implemented.
+
+Successful mobile registration does not grant academic identity approval or unrestricted student dashboard access.
+
 ## References
 
 - BR-IDN-001
