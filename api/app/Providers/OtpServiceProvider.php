@@ -8,6 +8,7 @@ use App\Authentication\Otp\Services\OtpSecretVerifier;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
+use App\Authentication\Otp\Providers\LocalOtpSmsSender;
 
 final class OtpServiceProvider extends ServiceProvider
 {
@@ -25,6 +26,16 @@ final class OtpServiceProvider extends ServiceProvider
             OtpSmsSender::class,
             function (Application $app): OtpSmsSender {
                 $driver = $app['config']->get('otp.sms.driver');
+
+                if ($driver === 'sandbox') {
+                    if (! $app->environment('local')) {
+                        throw new LogicException(
+                            'OTP sandbox is only available in the local environment.',
+                        );
+                    }
+
+                    return new LocalOtpSmsSender;
+                }
 
                 if ($driver === 'fake') {
                     if (! $app->environment('local', 'testing')) {

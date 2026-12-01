@@ -105,6 +105,11 @@ return [
             ],
         ],
 
+        'otp-sandbox' => [
+            'driver' => 'file',
+            'path' => storage_path('framework/cache/otp-sandbox'),
+        ],
+
     ],
 
     /*
