@@ -11,7 +11,7 @@ export interface LoginCredentials {
 
 export interface AuthenticatedUser {
     id: number;
-    name: string;
+    name: string | null;
     role: UserRole;
     status: typeof USER_STATUSES.ACTIVE;
 }

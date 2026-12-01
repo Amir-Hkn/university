@@ -21,10 +21,7 @@ const RoleDashboard = async ({params}: DashboardPageProps) => {
 
     const policy = getRoutePolicy(pathname);
 
-    if (
-        policy.kind !== "role-based" ||
-        getDashboardRoute(policy.role) !== pathname
-    ) {
+    if (policy.kind !== "role-based" || getDashboardRoute(policy.role) !== pathname) {
         notFound();
     }
 
@@ -36,12 +33,8 @@ const RoleDashboard = async ({params}: DashboardPageProps) => {
         <div className="container mx-auto px-4 py-8">
             <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-4">
                 <div>
-                    <h1 className="text-2xl font-bold">
-                        Dashboard
-                    </h1>
-
-                    <p>Welcome, {user.name}</p>
-
+                    <h1 className="text-2xl font-bold">Dashboard</h1>
+                    <p>خوش آمدید، {user.name?.trim() || "کاربر گرامی"}</p>
                     <p>Role: {user.role}</p>
                 </div>
 

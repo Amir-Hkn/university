@@ -323,4 +323,20 @@ describe("getAuthenticatedUser", () => {
             InvalidSessionResponseError,
         );
     });
+
+    it("accepts mobile-only authenticated users", async () => {
+        const student = {
+            ...validUser,
+            name: null,
+        };
+
+        requestMock.mockResolvedValueOnce(
+            Response.json(student),
+        );
+
+        await expect(getAuthenticatedUser()).resolves.toEqual({
+            status: "authenticated",
+            user: student,
+        });
+    });
 });

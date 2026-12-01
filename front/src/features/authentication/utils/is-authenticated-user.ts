@@ -18,7 +18,7 @@ export function isAuthenticatedUser(value: unknown,): value is AuthenticatedUser
         typeof user.id === "number" &&
         Number.isSafeInteger(user.id) &&
         user.id > 0 &&
-        typeof user.name === "string" &&
+        (typeof user.name === "string" || user.name === null) &&
         isUserRole(user.role) &&
         user.status === USER_STATUSES.ACTIVE
     );

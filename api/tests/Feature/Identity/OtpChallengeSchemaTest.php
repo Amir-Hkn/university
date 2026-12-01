@@ -47,6 +47,47 @@ test('otp challenges table has required columns', function () {
     ]))->toBeTrue();
 });
 
+it('allows an invalidated login decoy without a user', function () {
+    $id = DB::table('otp_challenges')
+        ->insertGetId([
+            ...$this->otpData,
+            'purpose' => 'login',
+            'user_id' => null,
+            'secret_verifier' => null,
+            'invalidated_at' => $this->issuedAt,
+        ]);
+
+    $challenge = OtpChallenge::findOrFail($id);
+
+    expect($challenge->user_id)
+        ->toBeNull()
+        ->and($challenge->invalidated_at)
+        ->not->toBeNull();
+});
+
+it('rejects attempts to activate a login decoy without a user', function () {
+    $id = DB::table('otp_challenges')
+        ->insertGetId([
+            ...$this->otpData,
+            'purpose' => 'login',
+            'user_id' => null,
+            'secret_verifier' => null,
+            'invalidated_at' => $this->issuedAt,
+        ]);
+
+    expect(
+        fn () => DB::table('otp_challenges')
+            ->where('id', $id)
+            ->update([
+                'invalidated_at' => null,
+                'secret_verifier' => str_repeat('a', 64),
+            ]),
+    )->toThrow(
+        QueryException::class,
+        'otp_login_user_check',
+    );
+});
+
 test('registration challenge can exist without a user', function () {
     DB::table('otp_challenges')->insert($this->otpData);
 

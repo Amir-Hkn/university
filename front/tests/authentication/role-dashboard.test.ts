@@ -9,13 +9,9 @@ import {
 } from "vitest";
 
 import { notFound } from "next/navigation";
-
 import RoleDashboard from "@/features/authentication/components/role-dashboard";
-
-import {
-    guardRoute,
-    requireDashboardUser,
-} from "@/features/authentication/server/route-guard";
+import {guardRoute, requireDashboardUser} from "@/features/authentication/server/route-guard";
+import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("next/navigation", () => ({
     notFound: vi.fn((): never => {
@@ -127,5 +123,23 @@ describe("RoleDashboard routing", () => {
 
         expect(notFoundMock)
             .not.toHaveBeenCalled();
+    });
+
+    it("renders a dashboard for a mobile-only student", async () => {
+        requireUserMock.mockResolvedValueOnce({
+            id: 1,
+            name: null,
+            role: "student",
+            status: "active",
+        });
+
+        const page = await RoleDashboard({
+            params: Promise.resolve({
+                role: "student",
+            }),
+        });
+
+        expect(renderToStaticMarkup(page))
+            .toContain("کاربر گرامی");
     });
 });
