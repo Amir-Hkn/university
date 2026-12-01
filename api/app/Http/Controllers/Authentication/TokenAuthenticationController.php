@@ -11,6 +11,8 @@ use App\Http\Requests\Authentication\TokenLoginRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use App\Authentication\Services\OtpAuthenticationService;
+use App\Http\Requests\Authentication\TokenOtpLoginRequest;
 
 class TokenAuthenticationController extends Controller
 {
@@ -36,6 +38,30 @@ class TokenAuthenticationController extends Controller
 
         return response()->json($tokens)
             ->header('Cache-Control', 'no-store');
+    }
+
+    public function loginWithOtp(TokenOtpLoginRequest $request, OtpAuthenticationService $authenticationService): JsonResponse {
+        abort_if(
+            $request->hasSession(),
+            403,
+            'A stateless request is required.',
+        );
+
+        $tokens = $authenticationService
+            ->authenticateForDevice(
+                contextId: $request->validated('context_id'),
+                mobile: $request->validated('mobile'),
+                code: $request->validated('code'),
+                deviceName: $request->validated('device_name'),
+            );
+
+        abort_if(
+            $tokens === null,
+            401,
+            'Authentication failed.',
+        );
+
+        return response()->json($tokens)->header('Cache-Control', 'no-store');
     }
 
     public function refresh(RefreshTokenRequest $request, RefreshTokenService $refreshTokenService,): JsonResponse {

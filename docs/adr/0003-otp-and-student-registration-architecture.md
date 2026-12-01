@@ -149,3 +149,31 @@ Successful mobile registration does not grant academic identity approval or unre
 - BR-AUT-002
 - Identity and Authorization Domain Model
 - Hybrid Authentication Architecture
+
+### Mobile OTP Authentication
+
+Mobile OTP authentication supports both stateful web sessions and stateless mobile token authentication.
+
+Only active accounts with verified mobile numbers are eligible for real login OTP issuance.
+
+Public login OTP requests for nonexistent or ineligible accounts create invalidated decoy challenges without a user reference or secret verifier.
+
+Real and decoy challenges participate in the same destination cooldown and hourly issuance limits.
+
+Public login issuance responses must not disclose account existence or eligibility through response status or response structure.
+
+Login OTP delivery failures invalidate the affected challenge while preserving the generic public response.
+
+Login verification must validate the challenge purpose, destination, account binding, expiration, and attempt limits.
+
+Account eligibility must be checked again during authentication.
+
+Stateless authentication coordinates OTP consumption, access token creation, and refresh token creation within the same database transaction.
+
+Stateful authentication establishes and regenerates the web session after successful OTP consumption.
+
+Registration and login share HTTP OTP issuance and verification rate limits.
+
+Successful OTP authentication does not imply academic identity approval or unrestricted access to student features.
+
+Response timing, production SMS observability, and cross-workflow concurrency require additional security review before production deployment.

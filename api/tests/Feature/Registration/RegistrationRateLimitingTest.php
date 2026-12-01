@@ -166,3 +166,45 @@ it('enforces destination cooldown across different IP addresses', function () {
 
     $this->assertDatabaseCount('otp_challenges', 1);
 });
+
+it('shares OTP issuance IP limits between registration and login', function () {
+    config([
+        'otp.rate_limits.send_per_ip_per_hour' => 2,
+    ]);
+
+    $this->postJson('/api/auth/register/otp', [
+        'mobile' => 'invalid-mobile',
+    ])->assertUnprocessable();
+
+    $this->postJson('/api/auth/login/otp', [
+        'mobile' => 'invalid-mobile',
+    ])->assertUnprocessable();
+
+    $this->postJson('/api/auth/login/otp', [
+        'mobile' => '+12025550123',
+    ])->assertStatus(429)
+        ->assertHeader('Retry-After');
+});
+
+it('shares OTP verification limits across registration and both login channels', function () {
+    config([
+        'otp.rate_limits.verify_per_ip_per_minute' => 3,
+        'sanctum.stateful' => ['localhost:3000'],
+    ]);
+
+    $this->postJson('/api/auth/register', [])
+        ->assertUnprocessable();
+
+    $this->postJson('/api/auth/token/login/otp', [])
+        ->assertUnprocessable();
+
+    $this->withHeader(
+        'Origin',
+        'http://localhost:3000',
+    )->postJson('/api/auth/login/otp/verify', [])
+        ->assertUnprocessable();
+
+    $this->postJson('/api/auth/login/otp/verify', [])
+        ->assertStatus(429)
+        ->assertHeader('Retry-After');
+});

@@ -24,47 +24,79 @@ final class OtpChallengeService
     public function __construct(private readonly OtpSmsSender $smsSender, private readonly OtpCodeGenerator $codeGenerator, private readonly OtpSecretVerifier $secretVerifier, private readonly MobileNumberNormalizer $mobileNormalizer) {}
 
     public function issue(string $mobile, OtpPurpose $purpose, ?int $userId = null): IssuedOtpChallenge {
+        return $this->issueInternal(
+            $mobile,
+            $purpose,
+            $userId,
+            false
+        );
+    }
+
+    public function issueLogin(string $mobile): IssuedOtpChallenge {
+        return $this->issueInternal(
+            $mobile,
+            OtpPurpose::Login,
+            null,
+            true
+        );
+    }
+
+    private function issueInternal(string $mobile, OtpPurpose $purpose, ?int $userId, bool $publicLogin): IssuedOtpChallenge {
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('OTP issuance must run outside an existing transaction.');
         }
 
         $destination = $this->mobileNormalizer->normalize($mobile);
-
         [$challenge, $message] = DB::transaction(
-            function () use ($destination, $purpose, $userId): array {
+            function () use ($destination, $purpose, $userId, $publicLogin): array {
                 DB::statement('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
-
                 $this->acquireIssuanceLock($destination);
                 $issuedAt = now()->toImmutable()->startOfSecond();
-                $this->validatePurpose($destination, $purpose, $userId);
+
+                if ($publicLogin) {
+                    $userId = User::query()
+                        ->where('mobile', $destination)
+                        ->where('status', UserStatus::Active->value)
+                        ->whereNotNull('mobile_verified_at')
+                        ->value('id');
+                } else {
+                    $this->validatePurpose($destination, $purpose, $userId);
+                }
+
                 $this->ensureIssuanceAllowed($destination, $issuedAt);
                 $this->invalidatePreviousChallenges($destination, $purpose, $issuedAt);
-
                 $contextId = (string) Str::uuid();
-
                 $code = $this->codeGenerator->generate(config('otp.length'));
-
+                $isDecoy = $publicLogin && $userId === null;
+                $verifier = $this->secretVerifier->make(
+                    contextId: $contextId,
+                    destination: $destination,
+                    purpose: $purpose,
+                    code: $code
+                );
                 $challenge = new OtpChallenge;
                 $challenge->forceFill([
                     'user_id' => $userId,
                     'destination' => $destination,
                     'purpose' => $purpose,
                     'context_id' => $contextId,
-                    'secret_verifier' => $this->secretVerifier
-                        ->make(
-                            contextId: $contextId,
-                            destination: $destination,
-                            purpose: $purpose,
-                            code: $code,
-                        ),
+                    'secret_verifier' => $isDecoy
+                        ? null
+                        : $verifier,
                     'attempts' => 0,
                     'issued_at' => $issuedAt,
-                    'expires_at' => $issuedAt->addSeconds(config('otp.expiration_seconds'))
+                    'expires_at' => $issuedAt->addSeconds(config('otp.expiration_seconds')),
+                    'invalidated_at' => $isDecoy
+                        ? $issuedAt
+                        : null,
                 ]);
                 $challenge->save();
+
                 return [
                     $challenge,
-                    new OtpSmsMessage(
+                    $isDecoy
+                        ? null
+                        : new OtpSmsMessage(
                         destination: $destination,
                         purpose: $purpose,
                         code: $code
@@ -74,7 +106,16 @@ final class OtpChallengeService
             3,
         );
 
-        $this->deliver($challenge, $message);
+        if ($message !== null) {
+            try {
+                $this->deliver($challenge, $message);
+            } catch (OtpSmsDeliveryException $exception) {
+                if (! $publicLogin) {
+                    throw $exception;
+                }
+            }
+        }
+
         return new IssuedOtpChallenge(
             contextId: $challenge->context_id,
             expiresAt: $challenge->expires_at,
