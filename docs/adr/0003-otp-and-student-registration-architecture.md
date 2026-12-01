@@ -200,3 +200,35 @@ Concurrent login, resend, verification, and rate limit operations must preserve 
 Trusted proxies must be configured according to the actual deployment topology.
 
 Production deployment remains blocked until a real SMS provider, timing-side-channel review, scheduler infrastructure, and student identity-based authorization restrictions are completed.
+
+### Local OTP Sandbox
+
+Manual browser integration testing uses a dedicated local-only SMS sandbox provider.
+
+The sandbox is restricted to a designated synthetic mobile number. OTP messages are temporarily encrypted and stored in an isolated cache.
+
+OTP retrieval is available exclusively through a local Artisan command.
+
+The sandbox must not expose OTP codes through HTTP responses, application logs, or public debugging endpoints.
+
+The sandbox provider must reject execution outside the local environment.
+
+### Frontend Integration
+
+Student registration and OTP authentication use the existing stateful Sanctum authentication architecture.
+
+The frontend supports mobile-only accounts, nullable user names, Persian and Arabic digit normalization, OTP expiration, resend cooldown, and duplicate submission prevention.
+
+Successful registration does not automatically authenticate the student.
+
+Successful authentication does not imply academic identity approval.
+
+### Deployment Validation
+
+Production Docker image validation must run before merging the OTP foundation into development.
+
+A successful image build and guest-page smoke test do not establish production authentication readiness.
+
+Production authentication requires correctly configured build-time and runtime environment variables, a real SMS provider, scheduler infrastructure, trusted proxies, timing-side-channel review, and identity-based authorization.
+
+Local Docker build verification is temporarily blocked by a Docker Hub HTTP 403 response. GitHub-hosted CI provides an alternative build validation environment.
