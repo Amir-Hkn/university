@@ -11,6 +11,10 @@ return [
 
     'hmac_key' => env('OTP_HMAC_KEY'),
 
+    'sms' => [
+        'driver' => env('OTP_SMS_DRIVER', 'disabled'),
+    ],
+
     'rate_limits' => [
         'send_per_destination_per_hour' => 5,
 

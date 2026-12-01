@@ -18,6 +18,11 @@ Rule IDs are proposed stable references for requirements, acceptance criteria an
 | BR-IDN-006 | API.ir matching is conditional on verified access; a fake provider supports development and tests without representing real verification. |
 | BR-AUT-001 | Staff permissions are granular; Education and Support access is constrained by assigned program scope and applicable resource permissions. |
 | BR-AUT-002 | Authorization is enforced on the server; UI visibility alone does not grant access. Unauthorized and out-of-scope access must be denied. |
+| ID | Rule |
+|---|---|
+| BR-IDN-007 | Until the student's identity verification is fully approved by authorized Education staff, the student must only have access to their own profile information, identity verification status, required verification workflow actions, and logout. Other student dashboard features and navigation links must remain inaccessible. |
+| BR-IDN-008 | Student profile information must remain read-only until the identity verification process reaches a final decision. Initial verification data collection is permitted only through the dedicated identity verification workflow. |
+| BR-AUT-003 | Student identity verification restrictions must be enforced by backend authorization and frontend route protection. Hiding navigation links alone is not sufficient. Direct requests to restricted endpoints must be denied. |
 
 ## 2. Academic structure and Semester
 
