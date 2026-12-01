@@ -14,6 +14,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 uses(DatabaseMigrations::class);
 
@@ -529,4 +530,44 @@ it('submits SMS only after the database transaction commits', function () {
         ->toBe(0)
         ->and($sender->challengeCount)
         ->toBe(1);
+});
+
+it('does not send an OTP when challenge persistence is cancelled', function () {
+    OtpChallenge::creating(fn () => false);
+
+    expect(
+        fn () => $this->service->issue(
+            $this->destination,
+            OtpPurpose::Registration,
+        ),
+    )->toThrow(
+        LogicException::class,
+        'Unable to persist the OTP challenge.',
+    );
+
+    $this->assertDatabaseCount(
+        'otp_challenges',
+        0,
+    );
+
+    expect($this->sender->sentMessages())->toBeEmpty();
+});
+
+it('records a sanitized event when SMS delivery fails', function () {
+    Log::spy();
+
+    $this->sender->failNextSend();
+
+    expect(
+        fn () => $this->service->issue(
+            $this->destination,
+            OtpPurpose::Registration,
+        ),
+    )->toThrow(OtpSmsDeliveryException::class);
+
+    Log::shouldHaveReceived('warning')
+        ->once()
+        ->with('otp.sms_delivery_failed', [
+            'purpose' => 'registration',
+        ]);
 });

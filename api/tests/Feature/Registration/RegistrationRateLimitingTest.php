@@ -208,3 +208,25 @@ it('shares OTP verification limits across registration and both login channels',
         ->assertStatus(429)
         ->assertHeader('Retry-After');
 });
+
+it('does not bypass OTP rate limits using untrusted forwarded IP headers', function () {
+    config([
+        'otp.rate_limits.send_per_ip_per_hour' => 2,
+    ]);
+
+    for ($attempt = 0; $attempt < 2; $attempt++) {
+        $this->withHeader(
+            'X-Forwarded-For',
+            '198.51.100.'.($attempt + 1),
+        )->postJson('/api/auth/register/otp', [
+            'mobile' => 'invalid-mobile',
+        ])->assertUnprocessable();
+    }
+
+    $this->withHeader(
+        'X-Forwarded-For',
+        '198.51.100.100',
+    )->postJson('/api/auth/register/otp', [
+        'mobile' => '+12025550123',
+    ])->assertStatus(429);
+});

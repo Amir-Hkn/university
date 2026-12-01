@@ -87,10 +87,10 @@ final class OtpVerificationService
             return false;
         }
 
-        $challenge->forceFill([
+        $this->persistChallenge($challenge, [
             'consumed_at' => $verifiedAt,
-            'secret_verifier' => null
-        ])->save();
+            'secret_verifier' => null,
+        ]);
 
         return true;
     }
@@ -123,13 +123,22 @@ final class OtpVerificationService
             $attributes['secret_verifier'] = null;
         }
 
-        $challenge->forceFill($attributes)->save();
+        $this->persistChallenge(
+            $challenge,
+            $attributes,
+        );
     }
 
     private function invalidateChallenge(OtpChallenge $challenge, CarbonImmutable $invalidatedAt): void {
-        $challenge->forceFill([
+        $this->persistChallenge($challenge, [
             'invalidated_at' => $invalidatedAt,
-            'secret_verifier' => null
-        ])->save();
+            'secret_verifier' => null,
+        ]);
+    }
+
+    private function persistChallenge(OtpChallenge $challenge, array $attributes): void {
+        if (! $challenge->forceFill($attributes)->save()) {
+            throw new LogicException('Unable to persist the OTP challenge state.');
+        }
     }
 }

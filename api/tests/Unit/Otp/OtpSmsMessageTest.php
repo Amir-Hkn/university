@@ -45,3 +45,33 @@ it('does not expose OTP codes during standard JSON serialization', function () {
         ->not->toContain('004218')
         ->not->toContain('"code"');
 });
+
+it('redacts sensitive values from debug information', function () {
+    $message = new OtpSmsMessage(
+        destination: '+12025550123',
+        purpose: OtpPurpose::Registration,
+        code: '004218',
+    );
+
+    $debugOutput = print_r($message, true);
+
+    expect($debugOutput)
+        ->not->toContain('004218')
+        ->not->toContain('+12025550123')
+        ->toContain('[REDACTED]');
+});
+
+it('prevents native PHP serialization of OTP messages', function () {
+    $message = new OtpSmsMessage(
+        destination: '+12025550123',
+        purpose: OtpPurpose::Registration,
+        code: '004218',
+    );
+
+    expect(
+        fn () => serialize($message),
+    )->toThrow(
+        LogicException::class,
+        'OTP SMS messages must not be serialized.',
+    );
+});

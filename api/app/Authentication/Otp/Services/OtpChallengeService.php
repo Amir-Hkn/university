@@ -18,6 +18,7 @@ use InvalidArgumentException;
 use LogicException;
 use SensitiveParameter;
 use Throwable;
+use Illuminate\Support\Facades\Log;
 
 final class OtpChallengeService
 {
@@ -90,7 +91,10 @@ final class OtpChallengeService
                         ? $issuedAt
                         : null,
                 ]);
-                $challenge->save();
+
+                if (! $challenge->save()) {
+                    throw new LogicException('Unable to persist the OTP challenge.');
+                }
 
                 return [
                     $challenge,
@@ -214,6 +218,11 @@ final class OtpChallengeService
                     'invalidated_at' => $invalidatedAt,
                     'secret_verifier' => null,
                 ]);
+
+            Log::warning('otp.sms_delivery_failed', [
+                'purpose' => $challenge->purpose->value,
+            ]);
+
             throw new OtpSmsDeliveryException;
         }
     }

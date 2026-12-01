@@ -9,12 +9,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Authentication\AuthenticatedSessionController;
 use App\Http\Controllers\Authentication\LoginOtpController;
+use App\Http\Middleware\OtpRateLimit;
 
 Route::prefix('auth')->group(function () {
     Route::post(
         '/login/otp',
         LoginOtpController::class,
-    )->middleware('throttle:otp-send')->name('auth.otp.issue');
+    )->middleware(OtpRateLimit::class.':send')->name('auth.otp.issue');
 
     Route::middleware(RequireStatefulSession::class)->group(function () {
         Route::post(
@@ -40,7 +41,7 @@ Route::prefix('auth')->group(function () {
             '/login/otp/verify',
             [SessionAuthenticationController::class, 'loginWithOtp'],
         )->middleware(
-            'throttle:otp-verify',
+            OtpRateLimit::class.':verify',
         )->name('auth.session.login.otp');
     });
 
@@ -72,7 +73,7 @@ Route::prefix('auth')->group(function () {
             '/login/otp',
             [TokenAuthenticationController::class, 'loginWithOtp'],
         )->middleware(
-            'throttle:otp-verify',
+            OtpRateLimit::class.':verify',
         )->name('auth.token.login.otp');
     });
 });

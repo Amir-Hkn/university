@@ -177,3 +177,26 @@ Registration and login share HTTP OTP issuance and verification rate limits.
 Successful OTP authentication does not imply academic identity approval or unrestricted access to student features.
 
 Response timing, production SMS observability, and cross-workflow concurrency require additional security review before production deployment.
+
+
+### OTP Security Hardening and Concurrency
+
+OTP HTTP rate limiting uses PostgreSQL-backed atomic fixed-window counters for issuance and verification.
+
+Rate limit admission and counter modification are performed through one atomic SQL statement. All application instances must share the same database, rate limit policy, application key, and synchronized clocks.
+
+IP identifiers are pseudonymized using HMAC before persistence.
+
+OTP issuance and verification must fail closed when challenge persistence fails or is cancelled by model events.
+
+Expired nonterminal OTP challenges are invalidated and their secret verifiers are removed through scheduled maintenance. Expired IP counters are deleted.
+
+OTP challenge history must be retained for at least the applicable destination rate limit window. Long-term retention requires a separate data retention policy.
+
+SMS provider failures generate sanitized operational events without exposing OTP codes, mobile numbers, secret verifiers, credentials, or raw provider exception payloads.
+
+Concurrent login, resend, verification, and rate limit operations must preserve database security invariants.
+
+Trusted proxies must be configured according to the actual deployment topology.
+
+Production deployment remains blocked until a real SMS provider, timing-side-channel review, scheduler infrastructure, and student identity-based authorization restrictions are completed.

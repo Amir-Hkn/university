@@ -478,3 +478,47 @@ it('rejects invalid attempt limit configuration', function (
     -1,
     32768,
 ]);
+
+it('does not report successful OTP consumption when persistence is cancelled', function () {
+    OtpChallenge::updating(fn () => false);
+
+    expect(
+        fn () => ($this->consumeOtp)(),
+    )->toThrow(
+        LogicException::class,
+        'Unable to persist the OTP challenge state.',
+    );
+
+    $challenge = $this->challenge->fresh();
+
+    expect($challenge->consumed_at)
+        ->toBeNull()
+        ->and($challenge->secret_verifier)
+        ->not->toBeNull();
+});
+
+it('does not silently ignore failed attempt persistence errors', function () {
+    OtpChallenge::updating(fn () => false);
+
+    expect(
+        fn () => ($this->consumeOtp)(
+            code: $this->wrongCode,
+        ),
+    )->toThrow(LogicException::class);
+
+    expect($this->challenge->fresh()->attempts)
+        ->toBe(0);
+});
+
+it('fails closed when expired challenge invalidation cannot be persisted', function () {
+    $this->travel(120)->seconds();
+
+    OtpChallenge::updating(fn () => false);
+
+    expect(
+        fn () => ($this->consumeOtp)(),
+    )->toThrow(LogicException::class);
+
+    expect($this->challenge->fresh()->consumed_at)
+        ->toBeNull();
+});

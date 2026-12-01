@@ -836,3 +836,47 @@ it('supports device logout after OTP login', function () {
         0,
     );
 });
+
+it('preserves the consumed state of a login OTP after a later resend', function () {
+    $user = User::factory()->create([
+        'mobile' => $this->destination,
+    ]);
+
+    $payload = ($this->loginPayload)($user);
+
+    $this->postJson('/api/auth/token/login/otp', [
+        ...$payload,
+
+        'device_name' => 'Android Phone',
+    ])->assertOk();
+
+    $this->travel(60)->seconds();
+
+    ($this->requestOtp)(
+        $user->mobile,
+    )->assertOk();
+
+    $previous = OtpChallenge::query()
+        ->where(
+            'context_id',
+            $payload['context_id'],
+        )
+        ->sole();
+
+    expect($previous->consumed_at)
+        ->not->toBeNull()
+        ->and($previous->invalidated_at)
+        ->toBeNull()
+        ->and($previous->secret_verifier)
+        ->toBeNull();
+
+    $this->assertDatabaseCount(
+        'otp_challenges',
+        2,
+    );
+
+    $this->assertDatabaseCount(
+        'refresh_token_families',
+        1,
+    );
+});
