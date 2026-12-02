@@ -44,6 +44,9 @@ services:
       DB_USERNAME: ${POSTGRES_USER:?Missing POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
 
+    volumes:
+      - university-identity-documents-staging:/var/www/html/storage/app/identity-verification
+
     depends_on:
       db:
         condition: service_healthy
@@ -88,3 +91,4 @@ services:
 
 volumes:
   ghcr-postgres-data:
+  university-identity-documents-staging:

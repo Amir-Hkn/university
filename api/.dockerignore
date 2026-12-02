@@ -21,3 +21,6 @@
 
 # Laravel generated cache files
 bootstrap/cache/*.php
+
+# Never include identity documents in Docker images
+storage/app/identity-verification/

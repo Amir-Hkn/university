@@ -38,6 +38,16 @@ return [
             'report' => false,
         ],
 
+        'identity_documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/identity-verification'),
+            'visibility' => 'private',
+            'directory_visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

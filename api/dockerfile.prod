@@ -88,6 +88,7 @@ COPY --from=assets \
 
 RUN mkdir -p \
         storage/app/public \
+        storage/app/identity-verification \
         storage/framework/cache \
         storage/framework/sessions \
         storage/framework/views \
@@ -95,7 +96,8 @@ RUN mkdir -p \
         bootstrap/cache \
     && chown -R www-data:www-data \
         storage \
-        bootstrap/cache
+        bootstrap/cache \
+    && chmod 0700 storage/app/identity-verification
 
 USER www-data
 

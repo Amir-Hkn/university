@@ -39,12 +39,14 @@ COPY --chown=www-data:www-data . .
 
 # Prepare writable Laravel directories
 RUN mkdir -p \
+        storage/app/identity-verification \
         storage/framework/cache \
         storage/framework/sessions \
         storage/framework/views \
         storage/logs \
         bootstrap/cache \
-    && chown -R www-data:www-data /app
+    && chown -R www-data:www-data /app \
+    && chmod 0700 storage/app/identity-verification
 
 
 # Prepare writable PsySH directories for Laravel Tinker
