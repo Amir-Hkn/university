@@ -47,6 +47,9 @@ services:
       DB_USERNAME: ${POSTGRES_USER:?Missing POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
 
+    volumes:
+      - university-identity-documents-prod:/var/www/html/storage/app/identity-verification
+
     expose:
       - "9000"
 
@@ -106,3 +109,4 @@ services:
 
 volumes:
   university-postgres-prod-data:
+  university-identity-documents-prod:

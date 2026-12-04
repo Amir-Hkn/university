@@ -248,9 +248,11 @@ test('provider match result relationships work correctly', function () {
 });
 
 test('provider results are scoped to their verification case', function () {
+    $secondUser = User::factory()->create();
+
     $secondCaseId = DB::table('identity_verification_cases')
         ->insertGetId([
-            'user_id' => $this->user->id,
+            'user_id' => $secondUser->id,
         ]);
 
     DB::table('provider_match_results')->insert(

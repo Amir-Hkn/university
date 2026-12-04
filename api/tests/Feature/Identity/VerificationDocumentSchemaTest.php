@@ -183,9 +183,11 @@ test('a case can contain both required document kinds', function () {
 });
 
 test('different cases can contain the same document kind', function () {
+    $secondUser = User::factory()->create();
+
     $secondCaseId = DB::table('identity_verification_cases')
         ->insertGetId([
-            'user_id' => $this->user->id,
+            'user_id' => $secondUser->id,
         ]);
 
     DB::table('verification_documents')->insert(

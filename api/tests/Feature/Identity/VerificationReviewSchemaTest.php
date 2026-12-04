@@ -307,8 +307,14 @@ test('verification review relationships work correctly', function () {
 });
 
 test('reviews are scoped to their verification case', function () {
+    $secondStudent = User::factory()->create();
+
     $secondCaseId = DB::table('identity_verification_cases')
-        ->insertGetId($this->caseData);
+        ->insertGetId([
+            ...$this->caseData,
+            'user_id' => $secondStudent->id,
+            'submitted_mobile' => $secondStudent->mobile,
+        ]);
 
     DB::table('verification_reviews')->insert(
         $this->reviewData
