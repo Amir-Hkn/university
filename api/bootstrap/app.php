@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use App\Exceptions\Identity\InvalidVerificationDocument;
 
 return Application::configure(basePath: dirname(__DIR__))->withRouting(
         web: __DIR__.'/../routes/web.php',
@@ -31,11 +32,14 @@ return Application::configure(basePath: dirname(__DIR__))->withRouting(
             'national_id_ciphertext',
             'birth_date',
             'mobile',
-            'submitted_mobile'
+            'submitted_mobile',
+            'document'
         ]);
+
 
         $exceptions->dontReport([
             VerificationDraftConflict::class,
+            InvalidVerificationDocument::class,
         ]);
 
         $exceptions->shouldRenderJsonWhen(
@@ -53,6 +57,23 @@ return Application::configure(basePath: dirname(__DIR__))->withRouting(
                 return response()->json([
                     'message' => $exception->getMessage(),
                 ], 409);
+            },
+        );
+
+        $exceptions->render(
+            function (InvalidVerificationDocument $exception, Request $request) {
+                if (! IdentityVerificationHttpContract::appliesTo($request)) {
+                    return null;
+                }
+
+                return response()->json([
+                    'message' => 'The uploaded document is invalid.',
+                    'errors' => [
+                        'document' => [
+                            'The document image is invalid or exceeds the allowed limits.',
+                        ],
+                    ],
+                ], 422);
             },
         );
 
@@ -85,6 +106,7 @@ return Application::configure(basePath: dirname(__DIR__))->withRouting(
                         415 => 'Unsupported media type.',
                         419 => 'CSRF token mismatch.',
                         429 => 'Too many requests.',
+                        413 => 'Request payload is too large.',
                         default => $status >= 500
                             ? 'An internal server error occurred.'
                             : 'Unable to process the request.',

@@ -64,6 +64,19 @@ class AuthenticationRateLimitServiceProvider extends ServiceProvider
                 return Limit::perMinute(60)->by($key);
             },
         );
+
+        RateLimiter::for(
+            'identity-document-upload',
+            function (Request $request): Limit {
+                $user = $request->user();
+
+                $key = $user !== null
+                    ? 'user:'.$user->getAuthIdentifier()
+                    : 'ip:'.$request->ip();
+
+                return Limit::perMinute(6)->by($key);
+            },
+        );
     }
 
     private function hashKey(string $value): string
